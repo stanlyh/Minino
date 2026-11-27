@@ -71,6 +71,7 @@ export class DatabaseService {
     `);
 
     this.seedData();
+    this.migrateSeedImages();
     this.persist();
   }
 
@@ -153,6 +154,18 @@ export class DatabaseService {
         home
       );
     }
+  }
+
+  /**
+   * Bases creadas con versiones anteriores guardaban URLs de placekitten.com
+   * (servicio caido). Se reemplazan por las imagenes locales de /images.
+   */
+  private migrateSeedImages(): void {
+    this.db.run(
+      `UPDATE cats SET image_url = '/images/' || name || '.png'
+       WHERE image_url LIKE '%placekitten.com%'
+         AND name IN ('Luna','Milo','Canela','Simba','Nina','Felix','Cleo','Tomas','Mia','Pancho')`
+    );
   }
 
   private persist(): void {
